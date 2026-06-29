@@ -1,0 +1,35 @@
+# --- internal / development material (NOT part of the open-source release) ---
+_internal/
+
+# --- secrets / local configuration ---
+.env
+*.local.env
+.env.*
+
+# --- python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+
+# --- paper LaTeX source and figure scripts (the compiled paper ships as CADRE.pdf at the repo root) ---
+paper/
+
+# --- experiment results and derived data (NOT redistributed) ---
+# No experiment artifacts, raw images, or embeddings ship with the repo.
+results/
+cache/
+*.npz
+*.nii
+*.nii.gz
+
+# --- editor/stale backups (may contain superseded numbers/claims) ---
+*.bak
+*.orig
+*~
+
+# --- OS junk ---
+.DS_Store
+Thumbs.db

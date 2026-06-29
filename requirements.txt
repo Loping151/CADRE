@@ -1,0 +1,12 @@
+# Core numerical / statistical stack
+numpy>=1.24
+scipy>=1.10
+scikit-learn>=1.3
+statsmodels>=0.14          # GLMM / GEE cluster-valid concordance checks
+
+# Imaging I/O and classical radiomics
+nibabel>=5.0
+scikit-image>=0.21         # GLCM texture features (extract_radiomics)
+
+# Figures
+matplotlib>=3.7
