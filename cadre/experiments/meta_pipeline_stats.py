@@ -8,7 +8,7 @@ assumes all of a patient's BL lesions are visible.
 Protocol: patient-grouped 5-fold OOF predictions -> macro-F1; patient
 cluster-bootstrap (resampling patients) gives increment CIs and paired-difference
 CIs; imaging redundancy = bootstrap CI of the ctfm increment over
-size+organ+pmeta (checking whether it falls within [-0.005, 0.005]) plus a
+size+organ+pmeta (checking whether it falls within [-0.01, 0.01]) plus a
 within-patient permutation p; reverse = organ+pmeta increment over size+ctfm
 (symmetric evidence). Fixed organ vocabulary to avoid fold leakage.
 Usage: python -m cadre.experiments.meta_pipeline_stats
@@ -107,8 +107,11 @@ def main():
     print(f"  increment size+ctfm:        {pt['size+ctfm']-pt['size']:+.4f}  95%CI {ci(inc_ctfm)}")
     print(f"  paired diff (meta − ctfm):  {np.mean(paired):+.4f}  95%CI {ci(paired)}  "
           f"→ meta {'significantly stronger than' if np.percentile(paired,2.5)>0 else 'not significantly stronger than'} imaging")
+    equiv_delta = 0.01
+    red_lo, red_hi = float(np.percentile(red_inc, 2.5)), float(np.percentile(red_inc, 97.5))
+    is_equiv = (red_lo > -equiv_delta) and (red_hi < equiv_delta)
     print(f"  redundancy: ctfm increment over size+organ+pmeta {np.mean(red_inc):+.4f}  95%CI {ci(red_inc)}  "
-          f"→ {'within equivalence band [-0.005,0.005] = imaging redundant' if ci(red_inc)[0]>-0.01 and ci(red_inc)[1]<0.01 else 'not redundant'}")
+          f"→ {'within equivalence band [-0.01, 0.01] = imaging redundant' if is_equiv else 'outside equivalence band [-0.01, 0.01]'}")
     print(f"  reverse: organ+pmeta increment over size+ctfm {np.mean(rev_inc):+.4f}  95%CI {ci(rev_inc)}")
 
     # within-patient permutation p for redundancy (ctfm over size+organ+pmeta)
@@ -122,7 +125,7 @@ def main():
             ge += 1
     p_red = (ge + 1) / (n_perm + 1)
     print(f"  redundancy within-patient permutation p (imaging over meta) = {p_red:.4f}  "
-          f"→ imaging {'still has' if p_red<0.05 else 'has no'} signal beyond meta")
+          f"→ imaging {'still has' if p_red<0.05 else 'shows no statistically significant'} signal beyond meta")
 
     out = dict(n_boot=n_boot, n_perm=n_perm, point={k: round(pt[k],4) for k in pt},
                inc_meta_ci=ci(inc_meta), inc_ctfm_ci=ci(inc_ctfm),

@@ -6,7 +6,7 @@ false-positive rate (p < 0.05) should be roughly 5%. A single seed's p-value
 (e.g. 0.025) cannot establish calibration; run K seeds and inspect the
 distribution.
 
-Usage: NSEED=20 python discovery/exp_noise_calib.py [encoder]
+Usage: NSEED=20 python -m cadre.experiments.noise_calib [encoder]
 """
 from __future__ import annotations
 import os, sys, json
@@ -40,9 +40,10 @@ def main():
         print(f"  seed {s:2d}: CV={f1:.3f} within_p={pw:.4f} free_p={pf:.4f}")
     wp = np.array(within_ps); fp = np.array(free_ps)
     print(f"\n=== calibration ({n_seed} pure-noise seeds) ===")
-    print(f"  within-patient permutation: p mean={wp.mean():.3f}(expected ~0.5) false-positive rate p<0.05 = {(wp<0.05).mean():.2%}(expected ~5%)")
+    within_fpr = float((wp < 0.05).mean())
+    print(f"  within-patient permutation: p mean={wp.mean():.3f}(expected ~0.5) false-positive rate p<0.05 = {within_fpr:.2%}(nominal 5%)")
     print(f"  free permutation:   p mean={fp.mean():.3f}            false-positive rate p<0.05 = {(fp<0.05).mean():.2%}")
-    print(f"  → within-patient permutation {'well calibrated' if 0.3<wp.mean()<0.7 and (wp<0.05).mean()<=0.15 else 'possibly miscalibrated (watch)'}")
+    print(f"  → within-patient permutation {'within coarse sanity bounds (mean in (0.3,0.7), FPR<=10%)' if 0.3<wp.mean()<0.7 and within_fpr<=0.10 else 'outside coarse sanity bounds (watch: nominal FPR=5%)'}")
     json.dump(dict(encoder=enc, n_perm=n_perm, n_seed=n_seed,
                    within_p_mean=round(float(wp.mean()),4), within_fpr=round(float((wp<0.05).mean()),4),
                    free_p_mean=round(float(fp.mean()),4), free_fpr=round(float((fp<0.05).mean()),4),

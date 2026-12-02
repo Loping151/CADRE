@@ -7,7 +7,8 @@ import os, sys, json, glob
 from cadre._paths import RESULTS_DIR
 files = sorted(glob.glob(os.path.join(RESULTS_DIR, "stability_run*.json")))
 if not files:
-    print("no stability_run*.json"); sys.exit(0)
+    print(f"error: no stability_run*.json found in {RESULTS_DIR}", file=sys.stderr)
+    sys.exit(1)
 print(f"found {len(files)} runs\n")
 print(f"{'run':>4} {'family':>6} {'FDR<.05':>9} {'sig features (tier)':>30}")
 all_sig_tiers = []

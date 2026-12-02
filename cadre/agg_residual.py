@@ -9,6 +9,9 @@ from cadre._paths import RESULTS_DIR
 enc = sys.argv[1] if len(sys.argv) > 1 else "ctfm"
 files = sorted(glob.glob(os.path.join(RESULTS_DIR, f"residual_{enc}_pca*.json")),
                key=lambda f: int(f.split("pca")[-1].split(".")[0]))
+if not files:
+    print(f"error: no residual_{enc}_pca*.json found in {RESULTS_DIR}", file=sys.stderr)
+    sys.exit(1)
 rows = [json.load(open(f)) for f in files]
 n_k = len(rows)
 alpha_bonf = 0.05 / max(n_k, 1)

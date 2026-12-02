@@ -108,8 +108,11 @@ def main():
         else:
             print(f"  [{tier:>12}] {name:<22} INVALID({r['status']})")
 
-    # BH-FDR over valid features
+    # BH-FDR over valid features (note: invalid features are excluded from the BH-FDR
+    # denominator; both family_size and n_valid_features are recorded for transparency).
     ok = [r for r in rows if r["status"] == "ok"]
+    if len(ok) < len(rows):
+        print(f"  [note] BH-FDR computed over {len(ok)}/{len(rows)} valid features ({len(rows) - len(ok)} invalid excluded)")
     qs = V.bh_fdr([r["perm_p"] for r in ok])
     for r, q in zip(ok, qs):
         r["fdr_q"] = round(float(q), 4)
@@ -147,6 +150,7 @@ def main():
                    majority_macroF1=round(float(maj_f1),4),
                    n_dev=len(rd), n_test=len(rt),
                    n_perm=n_perm, family_size=len(rows),
+                   n_valid_features=len(ok),
                    llm_features={n: m for n, m in llm_meta.items()},
                    features=rows), open(out, "w"), indent=2)
     print(f"\nsaved: {out}")

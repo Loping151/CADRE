@@ -1,12 +1,9 @@
-# Core numerical / statistical stack
-numpy>=1.24
-scipy>=1.10
-scikit-learn>=1.3
-statsmodels>=0.14          # GLMM / GEE cluster-valid concordance checks
+# Core numerical / statistical stack (upper-bounded for cross-environment stability;
+# exact bit-for-bit numerical reproducibility additionally requires matching OS/BLAS/Python)
+numpy>=1.26.4,<2.3
+scipy>=1.11.4,<1.16
+scikit-learn>=1.3.2,<1.7
+statsmodels>=0.14.1,<0.15    # GLMM / GEE cluster-valid concordance checks
 
-# Imaging I/O and classical radiomics
-nibabel>=5.0
-scikit-image>=0.21         # GLCM texture features (extract_radiomics)
-
-# Figures
-matplotlib>=3.7
+# Optional: figures
+matplotlib>=3.8.0,<3.11

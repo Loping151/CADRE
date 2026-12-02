@@ -23,7 +23,7 @@ the LaTeX source is not included.
 > CADRE pairs LLM-proposed, schema-isolated, sandboxed per-lesion hypotheses with
 > estimand-matched patient-clustered verification. Findings come in tiers: **(confirmed)**
 > patient-clustered inference prevents the false discoveries a naive lesion-exchangeable null
-> would certify (~30% false positives under patient structure in simulation; four real
+> would certify (free-null FPR 0.39 vs within-patient 0.02 in Table V simulation S1; four real
 > embedding statistics rejected); **(internally supported)** organ site (within-patient
 > *p* = 0.002) and strong patient clustering (*p* = 0.001) add signal beyond per-lesion size;
 > **(exploratory)** a post-selection visceral×multifocality candidate (*p* = 0.0005 beyond
@@ -49,7 +49,7 @@ cadre/
                 cluster-valid validation (within/between permutation, BH-FDR,
                 patient bootstrap), pluggable LLM backend, seed hypotheses
   discovery/    locked-family discovery run + LLM hypothesis generation
-  experiments/  calibration, increment, residualization, cross-encoder, radiomics,
+  experiments/  calibration, increment, residualization, cross-encoder,
                 GLMM/GEE concordance, fate-threshold / acquisition-stratum robustness,
                 estimand-matched power simulation (sim_estimand_power.py)
 CADRE.pdf       the compiled paper (preprint)
@@ -73,12 +73,26 @@ OPENAI_MODEL=...
 
 ## Reproducing
 
-`cadre/` implements the full pipeline: schema-isolated generation and sandboxing, the
-cluster-valid validation stack (within/between permutation, BH-FDR, patient bootstrap), the
-increment / residualization / cross-encoder analyses, classical radiomics, GLMM/GEE
-concordance, and the estimand-matched power simulation (`sim_estimand_power.py`). Reproducing
-the published numbers requires the CT cohort under its source-cohort terms (see **Data**); the
-paper ([`CADRE.pdf`](CADRE.pdf)) reports the locked-family results.
+`cadre/` implements the core discovery and verification pipeline: schema-isolated generation
+and sandboxing, the cluster-valid validation stack (within/between permutation, BH-FDR,
+patient bootstrap), the increment / residualization / cross-encoder analyses, GLMM/GEE
+concordance, and the standalone estimand-matched power simulation (`sim_estimand_power.py`).
+
+**Scope of this public release:**
+- Controlled-cohort data loaders (`src/data/dataset.py`), upstream classical radiomics
+  extraction, end-to-end/nested fine-tuning scripts, and generated `results/` / `cache/`
+  artifacts are **not** included in this public repository.
+- Scripts that read cohort embeddings (`load_bl_only`) require an external cohort loader
+  and cached embeddings (configurable via `CADRE_SRC_DIR`, `CADRE_CACHE_DIR`, and
+  `CADRE_RESULTS_DIR`; see `cadre/_paths.py`).
+- `cadre/experiments/sim_estimand_power.py` is self-contained and runs without external
+  cohort data.
+- `requirements.txt` pins tested compatible version ranges; exact bit-for-bit numerical
+  reproducibility additionally requires matching Python, OS, and BLAS library versions.
+
+Reproducing the published cohort numbers requires access to the CT cohort under its
+source-cohort terms (see **Data**); the paper ([`CADRE.pdf`](CADRE.pdf)) reports the
+locked-family results.
 
 ## Data
 

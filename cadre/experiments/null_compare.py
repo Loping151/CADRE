@@ -78,8 +78,10 @@ def main():
     rd = [recs[i] for i in np.where(dev)[0]]
     yd, pdv = y[dev], pid[dev]
 
-    family = [(n, t, f) for (n, t, f) in SEEDS] + _load_llm_features(enc)
-    print(f"encoder={enc} dev={len(rd)} lesions/{len(set(pdv))} patients family={len(family)} (9 seed+7 LLM) NPERM={n_perm}")
+    seed_feats = [(n, t, f) for (n, t, f) in SEEDS]
+    llm_feats = _load_llm_features(enc)
+    family = seed_feats + llm_feats
+    print(f"encoder={enc} dev={len(rd)} lesions/{len(set(pdv))} patients family={len(family)} ({len(seed_feats)} seed+{len(llm_feats)} LLM) NPERM={n_perm}")
     print(f"{'feature':<22}{'tier':<10}{'macroF1':>8}{'ICC':>7}{'within_p':>10}{'free_p':>9}  flag")
 
     rows = []
